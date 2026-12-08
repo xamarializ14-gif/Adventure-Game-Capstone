@@ -9,7 +9,8 @@ public class Room
     public const string WEST = "WEST";
 
     public string Name { get; }
-    public string Description { get; set; }
+    public string Description { get; }
+    public bool IsLit { get; }
 
     private readonly List<Item> _items = new List<Item>();
     public IReadOnlyList<Item> Items => _items.AsReadOnly();
@@ -19,10 +20,15 @@ public class Room
     public Room? East { get; private set; }
     public Room? West { get; private set; }
 
-    public Room(string name, string description)
+    public Room(string name, string description) : this(name, description, true)
+    {
+    }
+
+    public Room(string name, string description, bool isLit)
     {
         Name = name;
         Description = description;
+        IsLit = isLit;
     }
 
     public Room? GetNeighbor(string direction)
@@ -56,17 +62,13 @@ public class Room
         ArgumentNullException.ThrowIfNull(room, nameof(room));
 
         if (ReferenceEquals(this, room))
-        {
             throw new InvalidOperationException(
                 "A room cannot be its own neighbor.");
-        }
 
         string reciprocalDirection = GetReciprocalDirection(direction);
 
-        Room? thereFromHere = GetNeighbor(direction);
-        Room? hereFromThere = room.GetNeighbor(reciprocalDirection);
-
-        if (thereFromHere is not null || hereFromThere is not null)
+        if (GetNeighbor(direction) is not null ||
+            room.GetNeighbor(reciprocalDirection) is not null)
         {
             throw new InvalidOperationException(
                 "One or both rooms have a preexisting connection.");
@@ -96,10 +98,8 @@ public class Room
         ArgumentNullException.ThrowIfNull(item);
 
         if (_items.Exists(current => ReferenceEquals(current, item)))
-        {
             throw new InvalidOperationException(
                 "This room already contains the item.");
-        }
 
         _items.Add(item);
     }
@@ -108,16 +108,14 @@ public class Room
     {
         ArgumentNullException.ThrowIfNull(item);
 
-        int itemIndex = _items.FindIndex(
+        int index = _items.FindIndex(
             current => ReferenceEquals(current, item));
 
-        if (itemIndex < 0)
-        {
+        if (index < 0)
             throw new InvalidOperationException(
                 "This room does not contain the item.");
-        }
 
-        _items.RemoveAt(itemIndex);
+        _items.RemoveAt(index);
     }
 
     public Item? FindItem(string itemName)

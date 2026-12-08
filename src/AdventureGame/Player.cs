@@ -6,6 +6,7 @@ namespace AdventureGame;
 public class Player
 {
     public Room CurrentRoom { get; private set; }
+    public string? ReturnDirection { get; private set; }
 
     private readonly List<Item> _inventory = new List<Item>();
     public IReadOnlyList<Item> Inventory => _inventory.AsReadOnly();
@@ -37,7 +38,9 @@ public class Player
             return false;
         }
 
+        ReturnDirection = Room.GetReciprocalDirection(direction);
         CurrentRoom = destination;
+
         message = $"You move {direction} to {CurrentRoom.Name}.";
         return true;
     }
@@ -54,29 +57,28 @@ public class Player
 
         CurrentRoom.RemoveItem(item);
         _inventory.Add(item);
-
         message = $"You take the {item.Name}.";
         return true;
     }
 
     public bool TryDrop(string itemName, out string message)
     {
-        int matchIndex = _inventory.FindIndex(item =>
+        int index = _inventory.FindIndex(item =>
             string.Equals(
                 item.Name,
                 itemName,
                 StringComparison.OrdinalIgnoreCase));
 
-        if (matchIndex < 0)
+        if (index < 0)
         {
             message = $"You are not carrying {itemName}.";
             return false;
         }
 
-        Item item = _inventory[matchIndex];
+        Item item = _inventory[index];
 
         CurrentRoom.PlaceItem(item);
-        _inventory.RemoveAt(matchIndex);
+        _inventory.RemoveAt(index);
 
         message = $"You drop the {item.Name}.";
         return true;
