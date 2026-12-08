@@ -1,31 +1,28 @@
 
-using static AdventureGame.Room;
-
 namespace AdventureGame;
 
 public class Player
 {
-    public Room CurrentRoom { get; private set; }
-    public string? ReturnDirection { get; private set; }
-
     private readonly List<Item> _inventory = new List<Item>();
+
+    public Room CurrentRoom { get; private set; }
+
     public IReadOnlyList<Item> Inventory => _inventory.AsReadOnly();
+
+    public string? ReturnDirection { get; private set; }
 
     public Player(Room startingRoom)
     {
-        CurrentRoom = startingRoom ??
-            throw new ArgumentNullException(nameof(startingRoom));
+        CurrentRoom = startingRoom;
     }
 
     public bool TryMove(string direction, out string message)
     {
-        if (direction != NORTH &&
-            direction != SOUTH &&
-            direction != EAST &&
-            direction != WEST)
+        string[] validDirections = { "NORTH", "SOUTH", "EAST", "WEST" };
+
+        if (!validDirections.Contains(direction))
         {
-            message = $"Unknown direction {direction}. " +
-                $"Choose {NORTH}, {SOUTH}, {EAST}, or {WEST}.";
+            message = $"Unknown direction: {direction}.";
             return false;
         }
 
@@ -33,13 +30,21 @@ public class Player
 
         if (destination is null)
         {
-            message = $"There is no exit {direction} " +
-                $"from {CurrentRoom.Name}.";
+            message = $"There is no exit {direction} from {CurrentRoom.Name}.";
             return false;
         }
 
-        ReturnDirection = Room.GetReciprocalDirection(direction);
+        string? returnDirection = direction switch
+        {
+            "NORTH" => "SOUTH",
+            "SOUTH" => "NORTH",
+            "EAST" => "WEST",
+            "WEST" => "EAST",
+            _ => null
+        };
+
         CurrentRoom = destination;
+        ReturnDirection = returnDirection;
 
         message = $"You move {direction} to {CurrentRoom.Name}.";
         return true;
@@ -51,36 +56,40 @@ public class Player
 
         if (item is null)
         {
-            message = $"There is no {itemName} in {CurrentRoom.Name}.";
+            message = $"There is no {itemName} here.";
             return false;
         }
 
         CurrentRoom.RemoveItem(item);
         _inventory.Add(item);
+
         message = $"You take the {item.Name}.";
         return true;
     }
 
     public bool TryDrop(string itemName, out string message)
     {
-        int index = _inventory.FindIndex(item =>
-            string.Equals(
-                item.Name,
-                itemName,
-                StringComparison.OrdinalIgnoreCase));
+        Item? item = FindItem(itemName);
 
-        if (index < 0)
+        if (item is null)
         {
             message = $"You are not carrying {itemName}.";
             return false;
         }
 
-        Item item = _inventory[index];
-
+        _inventory.Remove(item);
         CurrentRoom.PlaceItem(item);
-        _inventory.RemoveAt(index);
 
         message = $"You drop the {item.Name}.";
         return true;
+    }
+
+    public Item? FindItem(string itemName)
+    {
+        return _inventory.Find(item =>
+            string.Equals(
+                item.Name,
+                itemName,
+                StringComparison.OrdinalIgnoreCase));
     }
 }

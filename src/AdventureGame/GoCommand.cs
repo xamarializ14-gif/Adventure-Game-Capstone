@@ -1,4 +1,3 @@
-
 namespace AdventureGame;
 
 public class GoCommand : ICommand
@@ -20,11 +19,12 @@ public class GoCommand : ICommand
     public void Execute(Player player, string target)
     {
         bool moved = player.TryMove(target, out string message);
+
         Console.WriteLine(message);
 
         if (moved)
         {
-            Program.ShowRoom(player.CurrentRoom);
+            Program.ShowRoom(player);
         }
         else
         {
@@ -34,6 +34,6 @@ public class GoCommand : ICommand
 
     public string DescribeInterruptedAttempt()
     {
-        return "You rush blindly ahead and stumble upon an angry woken-up beast.";
+        return "You rush blindly ahead. Your desperate footsteps echo through the darkness.";
     }
 }

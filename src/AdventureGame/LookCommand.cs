@@ -1,4 +1,3 @@
-
 namespace AdventureGame;
 
 public class LookCommand : ICommand
@@ -19,11 +18,11 @@ public class LookCommand : ICommand
 
     public void Execute(Player player, string target)
     {
-        Program.ShowRoom(player.CurrentRoom);
+        Program.ShowRoom(player);
     }
 
     public string DescribeInterruptedAttempt()
     {
-        return "As you look into the darkness, the darkness stares back at you.";
+        return "You try to look around, but the darkness swallows your vision.";
     }
 }
