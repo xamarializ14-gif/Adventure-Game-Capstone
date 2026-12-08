@@ -5,7 +5,7 @@ namespace AdventureGame.Tests;
 
 public class RoomTests
 {
-    private static (Room entrance, Room gallery, Room archive) CreateDungeon()
+    public static (Room entrance, Room gallery, Room archive) CreateDungeon()    
     {
         Room entrance = new Room("Entrance", "The entrance.");
         Room gallery = new Room("Gallery", "The gallery.");
