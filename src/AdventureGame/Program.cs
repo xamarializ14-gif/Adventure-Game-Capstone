@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using static AdventureGame.ICommand;
@@ -25,8 +26,13 @@ public class Program
             "An archive whose shelves hold dust-covered chronicles.",
             false);
 
+        Room storage = new Room(
+            "Storage",
+            "A small storeroom with stacked wooden crates.");
+
         entrance.Connect(EAST, gallery);
         gallery.Connect(NORTH, archive);
+        gallery.Connect(EAST, storage);
 
         Item oldCoin = new Item(
             "Old Coin",
@@ -44,10 +50,19 @@ public class Program
             "Lamp",
             "A sturdy oil lamp with a metal switch.");
 
+        Item ironKey = new Item(
+            "Iron Key",
+            "A cold iron key with a square bow.");
+
+        Door ironDoor = new Door("Iron Door", ironKey);
+
         gallery.PlaceItem(oldCoin);
         gallery.PlaceItem(copperRing);
         gallery.PlaceItem(lamp);
         archive.PlaceItem(brassToken);
+        archive.PlaceItem(ironKey);
+
+        gallery.AttachDoor(EAST, ironDoor);
 
         Player player = new Player(entrance);
 
@@ -58,12 +73,14 @@ public class Program
             new TakeCommand(),
             new DropCommand(),
             new InventoryCommand(),
-            new UseCommand()
+            new UseCommand(),
+            new OpenCommand()
         };
 
-        Console.WriteLine("Adventure Game — Inheritance and Lamp Lab");
+        Console.WriteLine("Adventure Game — Doors and Keys Lab");
         Console.WriteLine(
-            $"Commands: {GO} <direction>, {LOOK}, {TAKE} <item name>, {DROP} <item name>, {USE} <item name>, {INVENTORY}, {QUIT}.");
+            $"Commands: {GO} <direction>, {LOOK}, {TAKE} <item name>, " +
+            $"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, {INVENTORY}, {QUIT}.");
 
         ShowRoom(player);
 
@@ -76,7 +93,9 @@ public class Program
             if (normalized.Length == 0)
             {
                 Console.WriteLine(
-                    $"Enter {GO} <direction>, {LOOK}, {TAKE} <item name>, {DROP} <item name>, {USE} <item name>, {INVENTORY}, or {QUIT}.");
+                    $"Enter {GO} <direction>, {LOOK}, {TAKE} <item name>, " +
+                    $"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " +
+                    $"{INVENTORY}, or {QUIT}.");
 
                 continue;
             }
@@ -108,7 +127,9 @@ public class Program
             if (selected is null)
             {
                 Console.WriteLine(
-                    $"Unknown command. Use {GO} <direction>, {LOOK}, {TAKE} <item name>, {DROP} <item name>, {USE} <item name>, {INVENTORY}, or {QUIT}.");
+                    $"Unknown command. Use {GO} <direction>, {LOOK}, {TAKE} <item name>, " +
+                    $"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " +
+                    $"{INVENTORY}, or {QUIT}.");
 
                 continue;
             }
@@ -200,6 +221,22 @@ public class Program
                 room.Items.Select(item => item.Name));
 
             Console.WriteLine($"  Items: {itemList}");
+        }
+
+        foreach (string direction in new[] { NORTH, SOUTH, EAST, WEST })
+        {
+            Door? door = room.GetDoor(direction);
+
+            if (door is not null)
+            {
+                string state = door.IsOpen
+                    ? "open"
+                    : door.IsLocked
+                        ? "locked"
+                        : "closed";
+
+                Console.WriteLine($"  {direction} door: {door.Name} ({state})");
+            }
         }
     }
 

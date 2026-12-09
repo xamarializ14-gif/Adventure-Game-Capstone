@@ -1,4 +1,8 @@
 
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
 namespace AdventureGame;
 
 public class Player
@@ -18,11 +22,12 @@ public class Player
 
     public bool TryMove(string direction, out string message)
     {
-        string[] validDirections = { "NORTH", "SOUTH", "EAST", "WEST" };
-
-        if (!validDirections.Contains(direction))
+        if (direction != Room.NORTH &&
+            direction != Room.SOUTH &&
+            direction != Room.EAST &&
+            direction != Room.WEST)
         {
-            message = $"Unknown direction: {direction}.";
+            message = $"Unknown direction {direction}. Choose NORTH, SOUTH, EAST, or WEST.";
             return false;
         }
 
@@ -34,17 +39,24 @@ public class Player
             return false;
         }
 
-        string? returnDirection = direction switch
+        Door? door = CurrentRoom.GetDoor(direction);
+
+        if (door is not null && !door.IsOpen)
         {
-            "NORTH" => "SOUTH",
-            "SOUTH" => "NORTH",
-            "EAST" => "WEST",
-            "WEST" => "EAST",
-            _ => null
+            message = $"The {door.Name} is closed. You cannot pass.";
+            return false;
+        }
+
+        ReturnDirection = direction switch
+        {
+            Room.NORTH => Room.SOUTH,
+            Room.SOUTH => Room.NORTH,
+            Room.EAST => Room.WEST,
+            Room.WEST => Room.EAST,
+            _ => throw new InvalidOperationException("Unsupported movement direction.")
         };
 
         CurrentRoom = destination;
-        ReturnDirection = returnDirection;
 
         message = $"You move {direction} to {CurrentRoom.Name}.";
         return true;
