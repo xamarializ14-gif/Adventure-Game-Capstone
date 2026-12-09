@@ -1,3 +1,4 @@
+
 namespace AdventureGame;
 
 public interface ICommand
@@ -9,6 +10,7 @@ public interface ICommand
     public const string INVENTORY = "INVENTORY";
     public const string USE = "USE";
     public const string OPEN = "OPEN";
+    public const string INTERACT = "INTERACT";
 
     string Verb { get; }
 
