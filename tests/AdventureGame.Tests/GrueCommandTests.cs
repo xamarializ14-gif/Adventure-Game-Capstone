@@ -38,6 +38,23 @@ public class GrueCommandTests
         return output.ToString();
     }
 
+    private static string[] CommandsToReachWorkshop()
+    {
+        return new[]
+        {
+            "GO EAST",
+            "TAKE LAMP",
+            "USE LAMP",
+            "GO NORTH",
+            "TAKE IRON KEY",
+            "GO SOUTH",
+            "OPEN IRON DOOR",
+            "GO EAST",
+            "INTERACT LEVER",
+            "GO NORTH"
+        };
+    }
+
     [Fact]
     public void Grue_InterceptsUnsafeAttemptsButAllowsMalformedInputAndRetreat()
     {
@@ -406,5 +423,99 @@ public class GrueCommandTests
         Assert.Contains("You move SOUTH to Gallery.", malformed);
         Assert.DoesNotContain("A Grue devours you.", malformed);
         Assert.Contains("You leave the dungeon.", malformed);
+    }
+
+    [Fact]
+    public void Goblin_TwoGuardedAttemptsWoundThenEndTheSession()
+    {
+        string[] setup = CommandsToReachWorkshop();
+
+        string output = Play(
+            setup[0], setup[1], setup[2], setup[3], setup[4],
+            setup[5], setup[6], setup[7], setup[8], setup[9],
+            "GO EAST",
+            "GO EAST",
+            "QUIT");
+
+        Assert.Contains(
+            "The Goblin blocks your path and strikes you. You are Wounded.",
+            output);
+
+        Assert.Contains(
+            "The Goblin attacks again. You have been defeated.",
+            output);
+
+        Assert.DoesNotContain(
+            "You remain in Workshop.",
+            output.Substring(
+                output.IndexOf(
+                    "The Goblin attacks again.",
+                    StringComparison.Ordinal)));
+
+        Assert.DoesNotContain("You leave the dungeon.", output);
+    }
+
+    [Fact]
+    public void Goblin_WoundThenSouthRetreatDoesNotDefeat()
+    {
+        string[] setup = CommandsToReachWorkshop();
+
+        string output = Play(
+            setup[0], setup[1], setup[2], setup[3], setup[4],
+            setup[5], setup[6], setup[7], setup[8], setup[9],
+            "GO EAST",
+            "GO SOUTH",
+            "QUIT");
+
+        Assert.Contains(
+            "The Goblin blocks your path and strikes you. You are Wounded.",
+            output);
+
+        Assert.Contains("You move SOUTH to Storage.", output);
+        Assert.DoesNotContain(
+            "The Goblin attacks again.",
+            output);
+
+        Assert.DoesNotContain(
+            "You have been defeated.",
+            output);
+
+        Assert.Contains("You leave the dungeon.", output);
+    }
+
+    [Fact]
+    public void Goblin_LookAndInventoryDoNotTriggerAnAttack()
+    {
+        string[] setup = CommandsToReachWorkshop();
+
+        string output = Play(
+            setup[0], setup[1], setup[2], setup[3], setup[4],
+            setup[5], setup[6], setup[7], setup[8], setup[9],
+            "LOOK",
+            "INVENTORY",
+            "GO EAST",
+            "QUIT");
+
+        int look = output.IndexOf(
+            "Workshop: A quiet workshop lined with tools and benches.",
+            StringComparison.Ordinal);
+
+        int inventory = output.IndexOf(
+            "Inventory:",
+            StringComparison.Ordinal);
+
+        int attack = output.IndexOf(
+            "The Goblin blocks your path and strikes you.",
+            StringComparison.Ordinal);
+
+        Assert.True(look >= 0);
+        Assert.True(inventory > look);
+        Assert.True(attack > inventory);
+
+        Assert.DoesNotContain(
+            "The Goblin attacks again.",
+            output);
+
+        Assert.Contains("You leave the dungeon.", output);
     }
 }

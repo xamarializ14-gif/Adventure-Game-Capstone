@@ -23,6 +23,9 @@ public class Room
     private readonly List<Lever> _levers = new List<Lever>();
     public IReadOnlyList<Lever> Levers => _levers.AsReadOnly();
 
+    private readonly List<Goblin> _goblins = new List<Goblin>();
+    public IReadOnlyList<Goblin> Goblins => _goblins.AsReadOnly();
+
     public Room? North { get; private set; }
     public Room? South { get; private set; }
     public Room? East { get; private set; }
@@ -225,5 +228,54 @@ public class Room
         }
 
         return null;
+    }
+
+    public void PlaceGoblin(Goblin goblin)
+    {
+        ArgumentNullException.ThrowIfNull(goblin);
+
+        if (string.IsNullOrWhiteSpace(goblin.Name))
+        {
+            throw new ArgumentException(
+                "A Goblin must have a name.",
+                nameof(goblin));
+        }
+
+        if (FindGoblin(goblin.Name) is not null)
+        {
+            throw new InvalidOperationException(
+                "This room already contains a Goblin with that name.");
+        }
+
+        if (GetNeighbor(goblin.GuardedDirection) is null)
+        {
+            throw new InvalidOperationException(
+                "A Goblin must guard an existing exit.");
+        }
+
+        if (_goblins.Exists(current =>
+            ReferenceEquals(current, goblin) ||
+            current.GuardedDirection == goblin.GuardedDirection))
+        {
+            throw new InvalidOperationException(
+                "This exit is already guarded.");
+        }
+
+        _goblins.Add(goblin);
+    }
+
+    public Goblin? FindGoblin(string name)
+    {
+        return _goblins.Find(goblin =>
+            string.Equals(
+                goblin.Name,
+                name,
+                StringComparison.OrdinalIgnoreCase));
+    }
+
+    public Goblin? FindGuard(string direction)
+    {
+        return _goblins.Find(goblin =>
+            goblin.GuardedDirection == direction);
     }
 }
