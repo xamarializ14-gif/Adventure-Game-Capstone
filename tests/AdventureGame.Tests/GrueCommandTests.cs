@@ -630,4 +630,92 @@ public class GrueCommandTests
         Assert.DoesNotContain("You drink the Potion", output);
         Assert.DoesNotContain("You leave the dungeon.", output);
     }
+        [Fact]
+    public void Treasure_LockedThenReleasedAndTakenEndsGameInVictory()
+    {
+        string output = Play(
+            "GO EAST",
+            "TAKE LAMP",
+            "USE LAMP",
+            "GO NORTH",
+            "TAKE IRON KEY",
+            "GO SOUTH",
+            "OPEN IRON DOOR",
+            "GO EAST",
+            "TAKE WEAPON",
+            "INTERACT LEVER",
+            "GO NORTH",
+            "GO EAST",
+            "TAKE POTION",
+            "USE POTION",
+            "USE WEAPON ON GOBLIN",
+            "GO EAST",
+            "OPEN TREASURE CHEST",
+            "TAKE CHEST KEY",
+            "OPEN TREASURE CHEST",
+            "TAKE TREASURE");
+
+        Assert.Contains(
+            "You recovered the Treasure. Victory!",
+            output);
+
+        Assert.DoesNotContain(
+            "You have been defeated.",
+            output);
+
+        Assert.DoesNotContain(
+            "A Grue devours you.",
+            output);
+    }
+
+    [Fact]
+    public void Treasure_OpeningWithoutTakeDoesNotWin()
+    {
+        string output = Play(
+            "GO EAST",
+            "TAKE LAMP",
+            "USE LAMP",
+            "GO NORTH",
+            "TAKE IRON KEY",
+            "GO SOUTH",
+            "OPEN IRON DOOR",
+            "GO EAST",
+            "TAKE WEAPON",
+            "INTERACT LEVER",
+            "GO NORTH",
+            "GO EAST",
+            "TAKE POTION",
+            "USE POTION",
+            "USE WEAPON ON GOBLIN",
+            "GO EAST",
+            "TAKE CHEST KEY",
+            "OPEN TREASURE CHEST",
+            "QUIT");
+
+        Assert.DoesNotContain(
+            "You recovered the Treasure. Victory!",
+            output);
+
+        Assert.Contains(
+            "You leave the dungeon.",
+            output);
+    }
+
+    [Fact]
+    public void Open_UnsafeWellFormedAttemptInDarknessIsInterrupted()
+    {
+        string output = Play(
+            "GO EAST",
+            "GO NORTH",
+            "OPEN TREASURE CHEST",
+            "QUIT");
+
+        Assert.Contains(
+            "A Grue devours you. You have been defeated.",
+            output);
+
+        Assert.DoesNotContain(
+            "You leave the dungeon.",
+            output);
+    }
 }

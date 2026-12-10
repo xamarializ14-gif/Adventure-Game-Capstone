@@ -20,11 +20,16 @@ public class Room
 
     private readonly Dictionary<string, Door> _doors = new Dictionary<string, Door>();
 
-    private readonly List<Lever> _levers = new List<Lever>();
-    public IReadOnlyList<Lever> Levers => _levers.AsReadOnly();
+    private readonly List<IInteractable> _interactables =
+        new List<IInteractable>();
+
+    public IReadOnlyList<IInteractable> Interactables =>
+        _interactables.AsReadOnly();
 
     private readonly List<Goblin> _goblins = new List<Goblin>();
     public IReadOnlyList<Goblin> Goblins => _goblins.AsReadOnly();
+
+    public TreasureChest? Chest { get; private set; }
 
     public Room? North { get; private set; }
     public Room? South { get; private set; }
@@ -70,6 +75,27 @@ public class Room
             {
                 return door;
             }
+        }
+
+        return null;
+    }
+
+    public IOpenable? FindOpenable(string name)
+    {
+        Door? door = FindDoor(name);
+
+        if (door is not null)
+        {
+            return door;
+        }
+
+        if (Chest is not null &&
+            string.Equals(
+                Chest.Name,
+                name,
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return Chest;
         }
 
         return null;
@@ -194,40 +220,59 @@ public class Room
                 StringComparison.OrdinalIgnoreCase));
     }
 
-    public void PlaceLever(Lever lever)
+    public void PlaceInteractable(IInteractable interactable)
     {
-        ArgumentNullException.ThrowIfNull(lever);
+        ArgumentNullException.ThrowIfNull(interactable);
 
-        if (string.IsNullOrWhiteSpace(lever.Name))
+        if (string.IsNullOrWhiteSpace(interactable.Name))
         {
             throw new ArgumentException(
-                "A Lever must have a name.",
-                nameof(lever));
+                "An interactive object must have a name.",
+                nameof(interactable));
         }
 
-        if (FindLever(lever.Name) is not null)
+        if (FindInteractable(interactable.Name) is not null)
         {
             throw new InvalidOperationException(
-                "This room already contains a Lever with that name.");
+                "This room already contains an interactive object with that name.");
         }
 
-        _levers.Add(lever);
+        _interactables.Add(interactable);
     }
 
-    public Lever? FindLever(string name)
+    public IInteractable? FindInteractable(string name)
     {
-        foreach (Lever lever in _levers)
+        foreach (IInteractable interactable in _interactables)
         {
             if (string.Equals(
-                lever.Name,
+                interactable.Name,
                 name,
                 StringComparison.OrdinalIgnoreCase))
             {
-                return lever;
+                return interactable;
             }
         }
 
         return null;
+    }
+
+    public void PlaceChest(TreasureChest chest)
+    {
+        ArgumentNullException.ThrowIfNull(chest);
+
+        if (!ReferenceEquals(chest.Location, this))
+        {
+            throw new InvalidOperationException(
+                "Place the Chest in its designated room.");
+        }
+
+        if (Chest is not null)
+        {
+            throw new InvalidOperationException(
+                "This room already contains a Chest.");
+        }
+
+        Chest = chest;
     }
 
     public void PlaceGoblin(Goblin goblin)
