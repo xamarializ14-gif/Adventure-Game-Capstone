@@ -2,9 +2,9 @@ name: Adventure Game Tests
 
 on:
   push:
-    branches: [ "lesson-09" ]
+    branches: [ "lesson-10" ]
   pull_request:
-    branches: [ "lesson-09" ]
+    branches: [ "lesson-10" ]
 
 jobs:
   test:
