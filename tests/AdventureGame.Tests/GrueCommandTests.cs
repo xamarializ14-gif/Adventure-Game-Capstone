@@ -56,6 +56,24 @@ public class GrueCommandTests
     }
 
     [Fact]
+    public void InitiallyUnlockedDoor_BlocksMovementUntilOpenedWithoutAKey()
+    {
+        string output = Play(
+            "GO NORTH",
+            "OPEN WOODEN DOOR",
+            "GO NORTH",
+            "LOOK",
+            "QUIT");
+
+        Assert.Contains(
+            "The Wooden Door is closed. You cannot pass.",
+            output);
+        Assert.Contains("You open the Wooden Door.", output);
+        Assert.Contains("You move NORTH to Side Chamber.", output);
+        Assert.DoesNotContain("You unlock and open the Wooden Door.", output);
+    }
+
+    [Fact]
     public void Grue_InterceptsUnsafeAttemptsButAllowsMalformedInputAndRetreat()
     {
         string fatalMove = Play(

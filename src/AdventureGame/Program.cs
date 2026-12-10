@@ -38,7 +38,12 @@ public class Program
             "Inner Hall",
             "A broad hall beyond the workshop.");
 
+        Room sideChamber = new Room(
+            "Side Chamber",
+            "A quiet side chamber behind an ordinary wooden door.");
+
         entrance.Connect(EAST, gallery);
+        entrance.Connect(NORTH, sideChamber);
         gallery.Connect(NORTH, archive);
         gallery.Connect(EAST, storage);
 
@@ -63,6 +68,7 @@ public class Program
             "A cold iron key with a square bow.");
 
         Door ironDoor = new Door("Iron Door", ironKey);
+        Door woodenDoor = new Door("Wooden Door");
 
         Weapon weapon = new Weapon(
             "Weapon",
@@ -99,6 +105,7 @@ public class Program
         innerHall.PlaceChest(chest);
 
         gallery.AttachDoor(EAST, ironDoor);
+        entrance.AttachDoor(NORTH, woodenDoor);
 
         Lever lever = new Lever("Lever", storage, workshop, NORTH);
         storage.PlaceInteractable(lever);
