@@ -1,0 +1,29 @@
+name: Adventure Game Tests
+
+on:
+  push:
+    branches: [ "lesson-09" ]
+  pull_request:
+    branches: [ "lesson-09" ]
+
+jobs:
+  test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build project
+        run: dotnet build --no-restore
+
+      - name: Run tests
+        run: dotnet test --no-build --logger "console;verbosity=normal"
