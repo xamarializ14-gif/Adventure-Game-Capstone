@@ -264,6 +264,11 @@ public class Room
         _goblins.Add(goblin);
     }
 
+    public bool RemoveGoblin(Goblin goblin)
+    {
+        return _goblins.Remove(goblin);
+    }
+
     public Goblin? FindGoblin(string name)
     {
         return _goblins.Find(goblin =>
